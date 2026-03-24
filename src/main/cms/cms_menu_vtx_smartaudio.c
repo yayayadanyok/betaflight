@@ -89,11 +89,11 @@ void saCmsUpdate(void)
         // This is a first valid response to GET_SETTINGS.
         saCmsOpmodel = saDevice.willBootIntoPitMode ? SACMS_OPMODEL_RACE : SACMS_OPMODEL_FREE;
 
-        saCmsFselMode = (saDevice.mode & SA_MODE_GET_FREQ_BY_FREQ) && vtxSettingsConfig(vtxGetActiveIndex())->band == 0 ? 1 : 0;
+        saCmsFselMode = (saDevice.mode & SA_MODE_GET_FREQ_BY_FREQ) && vtxSettingsConfig()->band == 0 ? 1 : 0;
 
-        saCmsBand = vtxSettingsConfig(vtxGetActiveIndex())->band;
-        saCmsChan = vtxSettingsConfig(vtxGetActiveIndex())->channel;
-        saCmsFreqRef = vtxSettingsConfig(vtxGetActiveIndex())->freq;
+        saCmsBand = vtxSettingsConfig()->band;
+        saCmsChan = vtxSettingsConfig()->channel;
+        saCmsFreqRef = vtxSettingsConfig()->freq;
         saCmsDeviceFreq = saCmsFreqRef;
 
         if ((saDevice.mode & SA_MODE_GET_PITMODE) == 0) {
@@ -104,11 +104,11 @@ void saCmsUpdate(void)
             saCmsRFState = SACMS_TXMODE_PIT_OUTRANGE;
         }
 
-        saCmsPower = vtxSettingsConfig(vtxGetActiveIndex())->power;
+        saCmsPower = vtxSettingsConfig()->power;
 
         // if user-freq mode then track possible change
-        if (saCmsFselMode && vtxSettingsConfig(vtxGetActiveIndex())->freq) {
-            saCmsUserFreq = vtxSettingsConfig(vtxGetActiveIndex())->freq;
+        if (saCmsFselMode && vtxSettingsConfig()->freq) {
+            saCmsUserFreq = vtxSettingsConfig()->freq;
         }
 
         saCmsFselModeNew = saCmsFselMode;   //init mode for menu
@@ -302,7 +302,7 @@ static const void *saCmsConfigPowerByGvar(displayPort_t *pDisp, const void *self
     }
 
     if (saCmsOpmodel == SACMS_OPMODEL_FREE && !saDeferred) {
-        vtxSettingsConfigMutable(vtxGetActiveIndex())->power = saCmsPower;
+        vtxSettingsConfigMutable()->power = saCmsPower;
     }
     dprintf(("saCmsConfigPowerByGvar: power index is now %d\r\n", saCmsPower));
 
@@ -492,11 +492,11 @@ static const void *saCmsConfigFreqModeByGvar(displayPort_t *pDisp, const void *s
 static const void *saCmsCommence(displayPort_t *pDisp, const void *self)
 {
     const vtxSettingsConfig_t prevSettings = {
-        .band = vtxSettingsConfig(vtxGetActiveIndex())->band,
-        .channel = vtxSettingsConfig(vtxGetActiveIndex())->channel,
-        .freq = vtxSettingsConfig(vtxGetActiveIndex())->freq,
-        .power = vtxSettingsConfig(vtxGetActiveIndex())->power,
-        .lowPowerDisarm = vtxSettingsConfig(vtxGetActiveIndex())->lowPowerDisarm,
+        .band = vtxSettingsConfig()->band,
+        .channel = vtxSettingsConfig()->channel,
+        .freq = vtxSettingsConfig()->freq,
+        .power = vtxSettingsConfig()->power,
+        .lowPowerDisarm = vtxSettingsConfig()->lowPowerDisarm,
     };
     vtxSettingsConfig_t newSettings = prevSettings;
 
@@ -527,10 +527,10 @@ static const void *saCmsCommence(displayPort_t *pDisp, const void *self)
     newSettings.power = saCmsPower;
 
     if (memcmp(&prevSettings, &newSettings, sizeof(vtxSettingsConfig_t))) {
-        vtxSettingsConfigMutable(vtxGetActiveIndex())->band = newSettings.band;
-        vtxSettingsConfigMutable(vtxGetActiveIndex())->channel = newSettings.channel;
-        vtxSettingsConfigMutable(vtxGetActiveIndex())->power = newSettings.power;
-        vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = newSettings.freq;
+        vtxSettingsConfigMutable()->band = newSettings.band;
+        vtxSettingsConfigMutable()->channel = newSettings.channel;
+        vtxSettingsConfigMutable()->power = newSettings.power;
+        vtxSettingsConfigMutable()->freq = newSettings.freq;
         saveConfigAndNotify();
     }
 

@@ -106,9 +106,9 @@ TEST(VtxTest, PitMode)
     analyzeModeActivationConditions();
 
     // and
-    vtxSettingsConfigMutable(0)->band = 0;
-    vtxSettingsConfigMutable(0)->freq = 5800;
-    vtxSettingsConfigMutable(0)->pitModeFreq = 5300;
+    vtxSettingsConfigMutable()->band = 0;
+    vtxSettingsConfigMutable()->freq = 5800;
+    vtxSettingsConfigMutable()->pitModeFreq = 5300;
 
     // expect
     EXPECT_EQ(5800, vtxGetSettings().freq);

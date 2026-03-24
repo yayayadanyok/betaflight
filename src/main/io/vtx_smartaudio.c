@@ -499,7 +499,7 @@ static void saSendFrame(uint8_t *buf, int len)
         bool prepend00;
         switch (serialType(smartAudioSerialPort->identifier)) {
         case SERIALTYPE_SOFTSERIAL:
-            prepend00 = vtxSettingsConfig(vtxGetActiveIndex())->softserialAlt;
+            prepend00 = vtxSettingsConfig()->softserialAlt;
             break;
         case SERIALTYPE_UART:
         case SERIALTYPE_PIOUART:
