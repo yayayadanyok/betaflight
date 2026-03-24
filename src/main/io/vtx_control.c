@@ -77,9 +77,8 @@ static void vtxUpdateBandAndChannel(uint8_t bandStep, uint8_t channelStep)
     }
 
     if (!locked && vtxCommonDevice()) {
-        const uint8_t idx = vtxGetActiveIndex();
-        vtxSettingsConfigMutable(idx)->band += bandStep;
-        vtxSettingsConfigMutable(idx)->channel += channelStep;
+        vtxSettingsConfigMutable()->band += bandStep;
+        vtxSettingsConfigMutable()->channel += channelStep;
     }
 }
 
@@ -111,7 +110,6 @@ void vtxUpdateActivatedChannel(void)
 
     if (vtxCommonDevice()) {
         static uint8_t lastIndex = -1;
-        const uint8_t idx = vtxGetActiveIndex();
 
         for (uint8_t index = 0; index < MAX_CHANNEL_ACTIVATION_CONDITION_COUNT; index++) {
             const vtxChannelActivationCondition_t *vtxChannelActivationCondition = &vtxConfig()->vtxChannelActivationConditions[index];
@@ -122,15 +120,15 @@ void vtxUpdateActivatedChannel(void)
 
                 if (!locked) {
                     if (vtxChannelActivationCondition->band > 0) {
-                        vtxSettingsConfigMutable(idx)->band = vtxChannelActivationCondition->band;
+                        vtxSettingsConfigMutable()->band = vtxChannelActivationCondition->band;
                     }
                     if (vtxChannelActivationCondition->channel > 0) {
-                        vtxSettingsConfigMutable(idx)->channel = vtxChannelActivationCondition->channel;
+                        vtxSettingsConfigMutable()->channel = vtxChannelActivationCondition->channel;
                     }
                 }
 
                 if (vtxChannelActivationCondition->power > 0) {
-                    vtxSettingsConfigMutable(idx)->power = vtxChannelActivationCondition->power;
+                    vtxSettingsConfigMutable()->power = vtxChannelActivationCondition->power;
                 }
                 break;
             }
@@ -163,9 +161,8 @@ void vtxCycleBandOrChannel(const uint8_t bandStep, const uint8_t channelStep)
             newBand = vtxTableBandCount;
         }
 
-        const uint8_t idx = vtxGetActiveIndex();
-        vtxSettingsConfigMutable(idx)->band = newBand;
-        vtxSettingsConfigMutable(idx)->channel = newChannel;
+        vtxSettingsConfigMutable()->band = newBand;
+        vtxSettingsConfigMutable()->channel = newChannel;
     }
 }
 
@@ -186,7 +183,7 @@ void vtxCyclePower(const uint8_t powerStep)
             newPower = vtxTablePowerLevels;
         }
 
-        vtxSettingsConfigMutable(vtxGetActiveIndex())->power = newPower;
+        vtxSettingsConfigMutable()->power = newPower;
     }
 }
 

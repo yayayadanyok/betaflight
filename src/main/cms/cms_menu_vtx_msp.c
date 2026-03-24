@@ -184,10 +184,10 @@ static const void *mspCmsCommence(displayPort_t *pDisp, const void *self)
     vtxCommonSetPowerByIndex(device, mspCmsPower);
 
     // update'vtx_' settings
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->band = mspCmsBand;
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->channel = mspCmsChan;
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->power = mspCmsPower;
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = vtxCommonLookupFrequency(vtxCommonDevice(), mspCmsBand, mspCmsChan);
+    vtxSettingsConfigMutable()->band = mspCmsBand;
+    vtxSettingsConfigMutable()->channel = mspCmsChan;
+    vtxSettingsConfigMutable()->power = mspCmsPower;
+    vtxSettingsConfigMutable()->freq = vtxCommonLookupFrequency(vtxCommonDevice(), mspCmsBand, mspCmsChan);
 
     saveConfigAndNotify();
 

@@ -2150,16 +2150,16 @@ case MSP_NAME:
             deviceIsReady = vtxCommonDeviceIsReady(vtxDevice) ? 1 : 0;
         }
         sbufWriteU8(dst, vtxType);
-        sbufWriteU8(dst, vtxSettingsConfig(vtxGetActiveIndex())->band);
-        sbufWriteU8(dst, vtxSettingsConfig(vtxGetActiveIndex())->channel);
-        sbufWriteU8(dst, vtxSettingsConfig(vtxGetActiveIndex())->power);
+        sbufWriteU8(dst, vtxSettingsConfig()->band);
+        sbufWriteU8(dst, vtxSettingsConfig()->channel);
+        sbufWriteU8(dst, vtxSettingsConfig()->power);
         sbufWriteU8(dst, (vtxStatus & VTX_STATUS_PIT_MODE) ? 1 : 0);
-        sbufWriteU16(dst, vtxSettingsConfig(vtxGetActiveIndex())->freq);
+        sbufWriteU16(dst, vtxSettingsConfig()->freq);
         sbufWriteU8(dst, deviceIsReady);
-        sbufWriteU8(dst, vtxSettingsConfig(vtxGetActiveIndex())->lowPowerDisarm);
+        sbufWriteU8(dst, vtxSettingsConfig()->lowPowerDisarm);
 
         // API version 1.42
-        sbufWriteU16(dst, vtxSettingsConfig(vtxGetActiveIndex())->pitModeFreq);
+        sbufWriteU16(dst, vtxSettingsConfig()->pitModeFreq);
 #ifdef USE_VTX_TABLE
         sbufWriteU8(dst, 1);   // vtxtable is available
         sbufWriteU8(dst, vtxTableConfig()->bands);
@@ -3431,16 +3431,16 @@ static mspResult_e mspProcessInCommand(mspDescriptor_t srcDesc, int16_t cmdMSP, 
             if (newFrequency <= VTXCOMMON_MSP_BANDCHAN_CHKVAL) {  // Value is band and channel
                 const uint8_t newBand = (newFrequency / 8) + 1;
                 const uint8_t newChannel = (newFrequency % 8) + 1;
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->band = newBand;
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->channel = newChannel;
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = vtxCommonLookupFrequency(vtxDevice, newBand, newChannel);
+                vtxSettingsConfigMutable()->band = newBand;
+                vtxSettingsConfigMutable()->channel = newChannel;
+                vtxSettingsConfigMutable()->freq = vtxCommonLookupFrequency(vtxDevice, newBand, newChannel);
             } else if (newFrequency <= VTX_SETTINGS_MAX_FREQUENCY_MHZ) { // Value is frequency in MHz
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->band = 0;
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = newFrequency;
+                vtxSettingsConfigMutable()->band = 0;
+                vtxSettingsConfigMutable()->freq = newFrequency;
             }
 
             if (sbufBytesRemaining(src) >= 2) {
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->power = sbufReadU8(src);
+                vtxSettingsConfigMutable()->power = sbufReadU8(src);
                 const uint8_t newPitmode = sbufReadU8(src);
                 if (vtxType != VTXDEV_UNKNOWN) {
                     // Delegate pitmode to vtx directly
@@ -3453,12 +3453,12 @@ static mspResult_e mspProcessInCommand(mspDescriptor_t srcDesc, int16_t cmdMSP, 
             }
 
             if (sbufBytesRemaining(src)) {
-                    vtxSettingsConfigMutable(vtxGetActiveIndex())->lowPowerDisarm = sbufReadU8(src);
+                    vtxSettingsConfigMutable()->lowPowerDisarm = sbufReadU8(src);
             }
 
             // API version 1.42 - this parameter kept separate since clients may already be supplying
             if (sbufBytesRemaining(src) >= 2) {
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->pitModeFreq = sbufReadU16(src);
+                vtxSettingsConfigMutable()->pitModeFreq = sbufReadU16(src);
             }
 
             // API version 1.42 - extensions for non-encoded versions of the band, channel or frequency
@@ -3471,9 +3471,9 @@ static mspResult_e mspProcessInCommand(mspDescriptor_t srcDesc, int16_t cmdMSP, 
                 if (newBand) {
                     newFreq = vtxCommonLookupFrequency(vtxDevice, newBand, newChannel);
                 }
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->band = newBand;
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->channel = newChannel;
-                vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = newFreq;
+                vtxSettingsConfigMutable()->band = newBand;
+                vtxSettingsConfigMutable()->channel = newChannel;
+                vtxSettingsConfigMutable()->freq = newFreq;
             }
 
             // API version 1.42 - extensions for vtxtable support
@@ -3549,12 +3549,12 @@ static mspResult_e mspProcessInCommand(mspDescriptor_t srcDesc, int16_t cmdMSP, 
                     vtxTableConfigMutable()->frequency[band - 1][i] = frequencies[i];
                 }
                 // If this is the currently selected band then reset the frequency
-                if (band == vtxSettingsConfig(vtxGetActiveIndex())->band) {
+                if (band == vtxSettingsConfig()->band) {
                     uint16_t newFreq = 0;
-                    if (vtxSettingsConfig(vtxGetActiveIndex())->channel > 0 && vtxSettingsConfig(vtxGetActiveIndex())->channel <= vtxTableConfig()->channels) {
-                        newFreq = frequencies[vtxSettingsConfig(vtxGetActiveIndex())->channel - 1];
+                    if (vtxSettingsConfig()->channel > 0 && vtxSettingsConfig()->channel <= vtxTableConfig()->channels) {
+                        newFreq = frequencies[vtxSettingsConfig()->channel - 1];
                     }
-                    vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = newFreq;
+                    vtxSettingsConfigMutable()->freq = newFreq;
                 }
                 vtxTableNeedsInit = true;  // reinintialize vtxtable after eeprom write
             } else {

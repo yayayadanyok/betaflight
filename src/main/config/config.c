@@ -481,20 +481,18 @@ static void validateAndFixConfig(void)
 
 #if defined(USE_VTX_COMMON) && defined(USE_VTX_TABLE)
     // reset vtx band, channel, power if outside range specified by vtxtable
-    for (int i = 0; i < VTX_SETTINGS_COUNT; i++) {
-        if (vtxSettingsConfig(i)->channel > vtxTableConfig()->channels) {
-            vtxSettingsConfigMutable(i)->channel = 0;
-            if (vtxSettingsConfig(i)->band > 0) {
-                vtxSettingsConfigMutable(i)->freq = 0; // band/channel determined frequency can't be valid anymore
-            }
+    if (vtxSettingsConfig()->channel > vtxTableConfig()->channels) {
+        vtxSettingsConfigMutable()->channel = 0;
+        if (vtxSettingsConfig()->band > 0) {
+            vtxSettingsConfigMutable()->freq = 0; // band/channel determined frequency can't be valid anymore
         }
-        if (vtxSettingsConfig(i)->band > vtxTableConfig()->bands) {
-            vtxSettingsConfigMutable(i)->band = 0;
-            vtxSettingsConfigMutable(i)->freq = 0; // band/channel determined frequency can't be valid anymore
-        }
-        if (vtxSettingsConfig(i)->power > vtxTableConfig()->powerLevels) {
-            vtxSettingsConfigMutable(i)->power = 0;
-        }
+    }
+    if (vtxSettingsConfig()->band > vtxTableConfig()->bands) {
+        vtxSettingsConfigMutable()->band = 0;
+        vtxSettingsConfigMutable()->freq = 0; // band/channel determined frequency can't be valid anymore
+    }
+    if (vtxSettingsConfig()->power > vtxTableConfig()->powerLevels) {
+        vtxSettingsConfigMutable()->power = 0;
     }
 #endif
 

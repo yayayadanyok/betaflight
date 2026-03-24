@@ -191,10 +191,10 @@ static const void *trampCmsCommence(displayPort_t *pDisp, const void *self)
     vtxCommonSetPowerByIndex(device, trampCmsPower);
 
     // update'vtx_' settings
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->band = trampCmsBand;
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->channel = trampCmsChan;
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->power = trampCmsPower;
-    vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = vtxCommonLookupFrequency(vtxCommonDevice(), trampCmsBand, trampCmsChan);
+    vtxSettingsConfigMutable()->band = trampCmsBand;
+    vtxSettingsConfigMutable()->channel = trampCmsChan;
+    vtxSettingsConfigMutable()->power = trampCmsPower;
+    vtxSettingsConfigMutable()->freq = vtxCommonLookupFrequency(vtxCommonDevice(), trampCmsBand, trampCmsChan);
 
     saveConfigAndNotify();
     cmsMenuExit(pDisp, self);

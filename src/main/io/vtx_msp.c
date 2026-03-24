@@ -85,8 +85,8 @@ static bool isCrsfPortConfig(const serialPortConfig_t *portConfig)
 static bool isLowPowerDisarmed(void)
 {
     return (!ARMING_FLAG(ARMED) && !failsafeIsActive() &&
-        (vtxSettingsConfig(vtxGetActiveIndex())->lowPowerDisarm == VTX_LOW_POWER_DISARM_ALWAYS ||
-        (vtxSettingsConfig(vtxGetActiveIndex())->lowPowerDisarm == VTX_LOW_POWER_DISARM_UNTIL_FIRST_ARM && !ARMING_FLAG(WAS_EVER_ARMED))));
+        (vtxSettingsConfig()->lowPowerDisarm == VTX_LOW_POWER_DISARM_ALWAYS ||
+        (vtxSettingsConfig()->lowPowerDisarm == VTX_LOW_POWER_DISARM_UNTIL_FIRST_ARM && !ARMING_FLAG(WAS_EVER_ARMED))));
 }
 
 void setMspVtxDeviceStatusReady(const int descriptor)
@@ -105,16 +105,16 @@ void setMspVtxDeviceStatusReady(const int descriptor)
 void prepareMspFrame(uint8_t *mspFrame)
 {
     mspFrame[0] = VTXDEV_MSP;
-    mspFrame[1] = vtxSettingsConfig(vtxGetActiveIndex())->band;
-    mspFrame[2] = vtxSettingsConfig(vtxGetActiveIndex())->channel;
-    mspFrame[3] = isLowPowerDisarmed() ? 1 : vtxSettingsConfig(vtxGetActiveIndex())->power; // index based
+    mspFrame[1] = vtxSettingsConfig()->band;
+    mspFrame[2] = vtxSettingsConfig()->channel;
+    mspFrame[3] = isLowPowerDisarmed() ? 1 : vtxSettingsConfig()->power; // index based
     mspFrame[4] = mspConfPitMode;
-    mspFrame[5] = vtxSettingsConfig(vtxGetActiveIndex())->freq & 0xFF;
-    mspFrame[6] = (vtxSettingsConfig(vtxGetActiveIndex())->freq >> 8) & 0xFF;
+    mspFrame[5] = vtxSettingsConfig()->freq & 0xFF;
+    mspFrame[6] = (vtxSettingsConfig()->freq >> 8) & 0xFF;
     mspFrame[7] = (mspVtxStatus == MSP_VTX_STATUS_READY) ? 1 : 0;
-    mspFrame[8] = vtxSettingsConfig(vtxGetActiveIndex())->lowPowerDisarm;
-    mspFrame[9] = vtxSettingsConfig(vtxGetActiveIndex())->pitModeFreq & 0xFF;
-    mspFrame[10] = (vtxSettingsConfig(vtxGetActiveIndex())->pitModeFreq >> 8) & 0xFF;
+    mspFrame[8] = vtxSettingsConfig()->lowPowerDisarm;
+    mspFrame[9] = vtxSettingsConfig()->pitModeFreq & 0xFF;
+    mspFrame[10] = (vtxSettingsConfig()->pitModeFreq >> 8) & 0xFF;
 #ifdef USE_VTX_TABLE
     mspFrame[11] = 1;
     mspFrame[12] = vtxTableConfig()->bands;

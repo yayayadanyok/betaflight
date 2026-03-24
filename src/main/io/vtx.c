@@ -46,44 +46,24 @@
 
 #include "vtx.h"
 
-PG_REGISTER_ARRAY_WITH_RESET_FN(vtxSettingsConfig_t, VTX_SETTINGS_COUNT, vtxSettingsConfig, PG_VTX_SETTINGS_CONFIG, 2);
+PG_REGISTER_WITH_RESET_FN(vtxSettingsConfig_t, vtxSettingsConfig, PG_VTX_SETTINGS_CONFIG, 1);
 
-static void pgResetFn_vtxSettingsConfigOne(vtxSettingsConfig_t *cfg)
+void pgResetFn_vtxSettingsConfig(vtxSettingsConfig_t *vtxSettingsConfig)
 {
 #ifdef USE_VTX_TABLE
-    cfg->band = 0;
-    cfg->channel = 0;
-    cfg->power = 0;
-    cfg->freq = 0;
+    vtxSettingsConfig->band = 0;
+    vtxSettingsConfig->channel = 0;
+    vtxSettingsConfig->power = 0;
+    vtxSettingsConfig->freq = 0;
 #else
-    cfg->freq = VTX_TABLE_DEFAULT_FREQ;
-    cfg->band = VTX_TABLE_DEFAULT_BAND;
-    cfg->channel = VTX_TABLE_DEFAULT_CHANNEL;
-    cfg->power = VTX_TABLE_DEFAULT_POWER;
+    vtxSettingsConfig->freq = VTX_TABLE_DEFAULT_FREQ;
+    vtxSettingsConfig->band = VTX_TABLE_DEFAULT_BAND;
+    vtxSettingsConfig->channel = VTX_TABLE_DEFAULT_CHANNEL;
+    vtxSettingsConfig->power = VTX_TABLE_DEFAULT_POWER;
 #endif
-    cfg->pitModeFreq = VTX_TABLE_DEFAULT_PITMODE_FREQ;
-    cfg->lowPowerDisarm = VTX_LOW_POWER_DISARM_OFF;
-    cfg->softserialAlt = 0;
-}
-
-void pgResetFn_vtxSettingsConfig(vtxSettingsConfig_t *vtxSettingsConfigArray)
-{
-    for (int i = 0; i < VTX_SETTINGS_COUNT; i++) {
-        pgResetFn_vtxSettingsConfigOne(&vtxSettingsConfigArray[i]);
-    }
-}
-
-static bool vtxIsConfigured(int index)
-{
-    return vtxSettingsConfig(index)->band != 0 || vtxSettingsConfig(index)->freq != 0;
-}
-
-uint8_t vtxGetActiveIndex(void)
-{
-    if (IS_RC_MODE_ACTIVE(BOXVTXSWITCH) && vtxIsConfigured(1)) {
-        return 1;
-    }
-    return 0;
+    vtxSettingsConfig->pitModeFreq = VTX_TABLE_DEFAULT_PITMODE_FREQ;
+    vtxSettingsConfig->lowPowerDisarm = VTX_LOW_POWER_DISARM_OFF;
+    vtxSettingsConfig->softserialAlt = 0;
 }
 
 typedef enum {
@@ -106,25 +86,23 @@ void vtxInit(void)
         return;
     }
 
-    for (int i = 0; i < VTX_SETTINGS_COUNT; i++) {
-        // sync frequency in parameter group when band/channel are specified
-        const uint16_t freq = vtxCommonLookupFrequency(vtxDevice, vtxSettingsConfig(i)->band, vtxSettingsConfig(i)->channel);
-        if (vtxSettingsConfig(i)->band && freq != vtxSettingsConfig(i)->freq) {
-            vtxSettingsConfigMutable(i)->freq = freq;
-            settingsUpdated = true;
-        }
+    // sync frequency in parameter group when band/channel are specified
+    const uint16_t freq = vtxCommonLookupFrequency(vtxDevice, vtxSettingsConfig()->band, vtxSettingsConfig()->channel);
+    if (vtxSettingsConfig()->band && freq != vtxSettingsConfig()->freq) {
+        vtxSettingsConfigMutable()->freq = freq;
+        settingsUpdated = true;
+    }
 
 #if defined(VTX_SETTINGS_FREQCMD)
-        // constrain pit mode frequency
-        if (vtxSettingsConfig(i)->pitModeFreq) {
-            const uint16_t constrainedPitModeFreq = MAX(vtxSettingsConfig(i)->pitModeFreq, VTX_TABLE_MIN_USER_FREQ);
-            if (constrainedPitModeFreq != vtxSettingsConfig(i)->pitModeFreq) {
-                vtxSettingsConfigMutable(i)->pitModeFreq = constrainedPitModeFreq;
-                settingsUpdated = true;
-            }
+    // constrain pit mode frequency
+    if (vtxSettingsConfig()->pitModeFreq) {
+        const uint16_t constrainedPitModeFreq = MAX(vtxSettingsConfig()->pitModeFreq, VTX_TABLE_MIN_USER_FREQ);
+        if (constrainedPitModeFreq != vtxSettingsConfig()->pitModeFreq) {
+            vtxSettingsConfigMutable()->pitModeFreq = constrainedPitModeFreq;
+            settingsUpdated = true;
         }
-#endif
     }
+#endif
 
     if (settingsUpdated) {
         saveConfigAndNotify();
@@ -133,14 +111,13 @@ void vtxInit(void)
 
 STATIC_UNIT_TESTED vtxSettingsConfig_t vtxGetSettings(void)
 {
-    const uint8_t idx = vtxGetActiveIndex();
     vtxSettingsConfig_t settings = {
-        .band = vtxSettingsConfig(idx)->band,
-        .channel = vtxSettingsConfig(idx)->channel,
-        .power = vtxSettingsConfig(idx)->power,
-        .freq = vtxSettingsConfig(idx)->freq,
-        .pitModeFreq = vtxSettingsConfig(idx)->pitModeFreq,
-        .lowPowerDisarm = vtxSettingsConfig(idx)->lowPowerDisarm,
+        .band = vtxSettingsConfig()->band,
+        .channel = vtxSettingsConfig()->channel,
+        .power = vtxSettingsConfig()->power,
+        .freq = vtxSettingsConfig()->freq,
+        .pitModeFreq = vtxSettingsConfig()->pitModeFreq,
+        .lowPowerDisarm = vtxSettingsConfig()->lowPowerDisarm,
     };
 
 #if defined(VTX_SETTINGS_FREQCMD)
@@ -219,7 +196,7 @@ static bool vtxProcessPitMode(vtxDevice_t *vtxDevice)
 
             if (currPmSwitchState) {
 #if defined(VTX_SETTINGS_FREQCMD)
-                if (vtxSettingsConfig(vtxGetActiveIndex())->pitModeFreq) {
+                if (vtxSettingsConfig()->pitModeFreq) {
                     return false;
                 }
 #endif
