@@ -37,12 +37,12 @@ extern "C" {
 //make clean test_vtx_msp_unittest
 TEST(VtxMspUnitTest, TestVtxMspPacket)
 {
-    vtxSettingsConfigMutable()->band = 1;
-    vtxSettingsConfigMutable()->channel = 2;
-    vtxSettingsConfigMutable()->power = 3;
-    vtxSettingsConfigMutable()->freq = 5800;
-    vtxSettingsConfigMutable()->pitModeFreq = 5300;
-    vtxSettingsConfigMutable()->lowPowerDisarm = VTX_LOW_POWER_DISARM_ALWAYS;
+    vtxSettingsConfigMutable(0)->band = 1;
+    vtxSettingsConfigMutable(0)->channel = 2;
+    vtxSettingsConfigMutable(0)->power = 3;
+    vtxSettingsConfigMutable(0)->freq = 5800;
+    vtxSettingsConfigMutable(0)->pitModeFreq = 5300;
+    vtxSettingsConfigMutable(0)->lowPowerDisarm = VTX_LOW_POWER_DISARM_ALWAYS;
 
     vtxTableConfigMutable()->bands = 4;
     vtxTableConfigMutable()->channels = 5;

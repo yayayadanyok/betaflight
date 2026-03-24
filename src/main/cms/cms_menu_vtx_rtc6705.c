@@ -70,10 +70,10 @@ static void cmsx_Vtx_ConfigRead(void)
 static void cmsx_Vtx_ConfigWriteback(void)
 {
     // update vtx_ settings
-    vtxSettingsConfigMutable()->band = cmsx_vtxBand;
-    vtxSettingsConfigMutable()->channel = cmsx_vtxChannel;
-    vtxSettingsConfigMutable()->power = cmsx_vtxPower;
-    vtxSettingsConfigMutable()->freq = vtxCommonLookupFrequency(vtxCommonDevice(), cmsx_vtxBand, cmsx_vtxChannel);
+    vtxSettingsConfigMutable(vtxGetActiveIndex())->band = cmsx_vtxBand;
+    vtxSettingsConfigMutable(vtxGetActiveIndex())->channel = cmsx_vtxChannel;
+    vtxSettingsConfigMutable(vtxGetActiveIndex())->power = cmsx_vtxPower;
+    vtxSettingsConfigMutable(vtxGetActiveIndex())->freq = vtxCommonLookupFrequency(vtxCommonDevice(), cmsx_vtxBand, cmsx_vtxChannel);
 
     saveConfigAndNotify();
 }

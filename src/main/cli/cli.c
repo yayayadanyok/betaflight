@@ -3162,6 +3162,32 @@ static void cliVtxInfo(const char *cmdName, char *cmdline)
 }
 #endif // USE_VTX_TABLE
 
+#ifdef USE_VTX_COMMON
+static void cliVtxActive(const char *cmdName, char *cmdline)
+{
+    if (isEmpty(cmdline)) {
+        cliPrintLinef("vtx_active = %u", vtxGetActiveIndex());
+        for (int i = 0; i < VTX_SETTINGS_COUNT; i++) {
+            const vtxSettingsConfig_t *cfg = vtxSettingsConfig(i);
+            cliPrintLinef("vtx%d: band=%u channel=%u power=%u freq=%u",
+                i, cfg->band, cfg->channel, cfg->power, cfg->freq);
+        }
+    } else {
+        int index = atoi(cmdline);
+        if (index >= 0 && index < VTX_SETTINGS_COUNT) {
+            cliPrintLinef("vtx%d: band=%u channel=%u power=%u freq=%u",
+                index,
+                vtxSettingsConfig(index)->band,
+                vtxSettingsConfig(index)->channel,
+                vtxSettingsConfig(index)->power,
+                vtxSettingsConfig(index)->freq);
+        } else {
+            cliShowArgumentRangeError(cmdName, "INDEX", 0, VTX_SETTINGS_COUNT - 1);
+        }
+    }
+}
+#endif
+
 #if defined(USE_SIMPLIFIED_TUNING)
 static void applySimplifiedTuningAllProfiles(void)
 {
@@ -6784,6 +6810,9 @@ const clicmd_t cmdTable[] = {
 #ifdef USE_VTX_TABLE
     CLI_COMMAND_DEF("vtx_info", "vtx power config dump", NULL, cliVtxInfo),
     CLI_COMMAND_DEF("vtxtable", "vtx frequency table", "<band> <bandname> <bandletter> [FACTORY|CUSTOM] <freq> ... <freq>\r\n", cliVtxTable),
+#endif
+#ifdef USE_VTX_COMMON
+    CLI_COMMAND_DEF("vtx_active", "show active vtx config", "[index]", cliVtxActive),
 #endif
 };
 
