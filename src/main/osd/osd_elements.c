@@ -1756,20 +1756,20 @@ static void osdElementTimer(osdElementParms_t *element)
 static void osdElementVtxChannel(osdElementParms_t *element)
 {
     const vtxDevice_t *vtxDevice = vtxCommonDevice();
-    uint8_t band = vtxSettingsConfigMutable()->band;
-    uint8_t channel = vtxSettingsConfig()->channel;
+    uint8_t band = vtxSettingsConfigMutable(vtxGetActiveIndex())->band;
+    uint8_t channel = vtxSettingsConfig(vtxGetActiveIndex())->channel;
     if (band == 0) {
         /* Direct frequency set is used */
-        vtxCommonLookupBandChan(vtxDevice, vtxSettingsConfig()->freq, &band, &channel);
+        vtxCommonLookupBandChan(vtxDevice, vtxSettingsConfig(vtxGetActiveIndex())->freq, &band, &channel);
     }
     const char vtxBandLetter = vtxCommonLookupBandLetter(vtxDevice, band);
     const char *vtxChannelName = vtxCommonLookupChannelName(vtxDevice, channel);
     unsigned vtxStatus = 0;
-    uint8_t vtxPower = vtxSettingsConfig()->power;
+    uint8_t vtxPower = vtxSettingsConfig(vtxGetActiveIndex())->power;
     if (vtxDevice) {
         vtxCommonGetStatus(vtxDevice, &vtxStatus);
 
-        if (vtxSettingsConfig()->lowPowerDisarm) {
+        if (vtxSettingsConfig(vtxGetActiveIndex())->lowPowerDisarm) {
             vtxCommonGetPowerIndex(vtxDevice, &vtxPower);
         }
     }

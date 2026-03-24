@@ -26,6 +26,8 @@
 #include "common/time.h"
 #include "pg/pg.h"
 
+#define VTX_SETTINGS_COUNT 2       // vtx0 and vtx1
+
 typedef enum {
     VTX_LOW_POWER_DISARM_OFF = 0,
     VTX_LOW_POWER_DISARM_ALWAYS,
@@ -42,7 +44,9 @@ typedef struct vtxSettingsConfig_s {
     uint8_t softserialAlt;  // prepend 0xff before sending frame even with SOFTSERIAL
 } vtxSettingsConfig_t;
 
-PG_DECLARE(vtxSettingsConfig_t, vtxSettingsConfig);
+PG_DECLARE_ARRAY(vtxSettingsConfig_t, VTX_SETTINGS_COUNT, vtxSettingsConfig);
+
+uint8_t vtxGetActiveIndex(void);
 
 void vtxInit(void);
 void vtxUpdate(timeUs_t currentTimeUs);

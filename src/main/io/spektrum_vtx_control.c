@@ -174,11 +174,11 @@ void spektrumVtxControl(void)
     };
 
     const vtxSettingsConfig_t prevSettings = {
-        .band    = vtxSettingsConfig()->band,
-        .channel = vtxSettingsConfig()->channel,
-        .freq    = vtxSettingsConfig()->freq,
-        .power   = vtxSettingsConfig()->power,
-        .lowPowerDisarm = vtxSettingsConfig()->lowPowerDisarm,
+        .band    = vtxSettingsConfig(vtxGetActiveIndex())->band,
+        .channel = vtxSettingsConfig(vtxGetActiveIndex())->channel,
+        .freq    = vtxSettingsConfig(vtxGetActiveIndex())->freq,
+        .power   = vtxSettingsConfig(vtxGetActiveIndex())->power,
+        .lowPowerDisarm = vtxSettingsConfig(vtxGetActiveIndex())->lowPowerDisarm,
     };
     vtxSettingsConfig_t newSettings = prevSettings;
 
@@ -216,10 +216,10 @@ void spektrumVtxControl(void)
     }
 
     if (memcmp(&prevSettings,&newSettings,sizeof(vtxSettingsConfig_t))) {
-        vtxSettingsConfigMutable()->band = newSettings.band;
-        vtxSettingsConfigMutable()->channel = newSettings.channel;
-        vtxSettingsConfigMutable()->power   = newSettings.power;
-        vtxSettingsConfigMutable()->freq    = newSettings.freq;
+        vtxSettingsConfigMutable(vtxGetActiveIndex())->band = newSettings.band;
+        vtxSettingsConfigMutable(vtxGetActiveIndex())->channel = newSettings.channel;
+        vtxSettingsConfigMutable(vtxGetActiveIndex())->power   = newSettings.power;
+        vtxSettingsConfigMutable(vtxGetActiveIndex())->freq    = newSettings.freq;
         saveConfigAndNotify();
     }
 #ifdef USE_SPEKTRUM_REGION_CODES

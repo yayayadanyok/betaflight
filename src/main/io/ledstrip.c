@@ -1416,13 +1416,13 @@ static ledProfileSequence_t applySimpleProfile(timeUs_t currentTimeUs)
                     const vtxDevice_t *vtxDevice = vtxCommonDevice();
                     if (vtxDevice) {
                         uint16_t freq;
-                        uint8_t const band = vtxSettingsConfigMutable()->band;
-                        uint8_t const channel = vtxSettingsConfig()->channel;
+                        uint8_t const band = vtxSettingsConfigMutable(vtxGetActiveIndex())->band;
+                        uint8_t const channel = vtxSettingsConfig(vtxGetActiveIndex())->channel;
                         if (band && channel) {
                             freq = vtxCommonLookupFrequency(vtxDevice, band, channel);
                         } else {
                             // Direct frequency is used
-                            freq = vtxSettingsConfig()->freq;
+                            freq = vtxSettingsConfig(vtxGetActiveIndex())->freq;
                         }
                         colorIndex = getColorByVtxFrequency(freq);
                         // getColorByVtxFrequency always uses custom colors
